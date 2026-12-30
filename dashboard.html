@@ -1,0 +1,71 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة تحكم أولاد الحج مختار</title>
+<style>
+:root{--bg:#eee8df;--card:#fbf8f3;--tx:#1d241f;--g:#17251f;--gold:#d9b265;--ln:#0001}.dark{--bg:#0d1210;--card:#17201c;--tx:#f3eee3;--ln:#fff2}
+*{box-sizing:border-box;font-family:Cairo,Tahoma,sans-serif}body{margin:0;background:var(--bg);color:var(--tx);display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:var(--g);color:#fff;padding:14px 0;display:flex;flex-direction:column;gap:4px}aside button{background:none;border:0;color:#fff;text-align:right;padding:13px 20px;font-weight:700;cursor:pointer}aside .on{background:linear-gradient(90deg,#f2dcaa,var(--gold));color:#111;border-radius:0 14px 14px 0}
+main{padding:14px;min-width:0;display:grid;gap:12px;align-content:start}header{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input,select{background:var(--card);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:9px;min-width:0}
+.b{background:var(--gold);color:#111;border:0;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer;text-decoration:none}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 8px 24px #0000001a;overflow-x:auto}h2{font-size:17px;margin:0 0 12px}
+.ph{position:relative;display:grid;place-items:center;border:2px dashed var(--gold);border-radius:14px;overflow:hidden;font-size:11px;direction:ltr;text-align:center}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.banner{height:190px}.stats,.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.tools{grid-template-columns:repeat(2,1fr)}.tools button{background:var(--bg);color:var(--tx)}
+.stat{color:#fff;border-radius:16px;padding:16px;border:1px solid var(--gold)}.stat b{display:block;font-size:26px}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:12px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px;border-bottom:1px solid var(--ln);text-align:right}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.row>*{flex:1}section{display:none;gap:12px}section.on{display:grid;animation:in .5s}@keyframes in{from{opacity:0;transform:translateY(20px)}}
+#paper{background:#fff;color:#111;border-radius:8px;padding:20px}#paper td,#paper th{border:1px solid #ccc}
+@media(max-width:850px){body{display:block}aside{flex-direction:row;overflow-x:auto;white-space:nowrap}.stats{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+@media print{body{display:block;background:#fff}aside,header,.no{display:none!important}main{padding:0}section{display:none!important}#invoice{display:block!important}.card{box-shadow:none;padding:0}}
+</style></head><body>
+<aside><div class="ph" data-img="logo.png" style="height:80px;margin:0 14px 10px"></div></aside>
+<main>
+<header><div class="ph" data-img="admin.jpg" style="width:48px;height:48px;border-radius:50%;font-size:7px"></div><b>مدير النظام</b><input id="q" placeholder="ابحث عن فاتورة أو عميل" style="flex:1"><button class="b" id="full">ملء الشاشة</button><button class="b" id="mode">غامق / فاتح</button><a class="b" href="index.html">المتجر</a></header>
+<section id="home"><div class="ph banner" data-img="banner.jpg"></div><div class="stats" id="stats"></div>
+<div class="two"><div class="card"><h2>المبيعات خلال آخر 7 أيام</h2><div id="chart"></div></div><div class="card"><h2>أدوات سريعة</h2><div class="tools"><button class="b" data-go="invoice">فاتورة جديدة</button><button class="b" data-go="orders">إدارة الطلبات</button><button class="b" data-go="products">المنتجات</button><button class="b" data-go="customers">العملاء</button><button class="b" id="demo">بيانات تجريبية</button><button class="b" id="clear">مسح التجريبي</button></div></div></div>
+<div class="card"><h2>أحدث الطلبات</h2><table id="latest"></table></div></section>
+<section id="invoice"><div class="card no"><h2>إنشاء فاتورة</h2><div class="row"><input id="cName" placeholder="اسم العميل"><input id="cPhone" placeholder="موبايل العميل" inputmode="tel"></div>
+<div class="row"><select id="prod"></select><input id="qty" type="number" min="0" step="0.01" placeholder="الكمية"><input id="price" type="number" min="0" placeholder="السعر"><button class="b" id="addLine">ضيف الصنف</button></div>
+<div class="row"><input id="disc" type="number" min="0" placeholder="الخصم (ج.م)"><input id="paid" type="number" min="0" placeholder="المدفوع (ج.م)"><button class="b" id="save">حفظ الفاتورة</button><button class="b" id="fresh">فاتورة جديدة</button></div></div>
+<div class="card"><div id="paper"></div><div class="row no" style="margin-top:12px"><button class="b" id="print">طباعة / حفظ PDF</button><button class="b" id="wa">إرسال عبر واتساب</button></div></div></section>
+<section id="orders"><div class="card"><h2>الطلبات والمبيعات</h2><table id="all"></table></div></section>
+<section id="products"><div class="card"><h2>المنتجات والأسعار</h2><table id="plist"></table></div></section>
+<section id="customers"><div class="card"><h2>العملاء</h2><table id="clist"></table></div></section>
+</main>
+<script>
+const $=i=>document.getElementById(i),load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},keep=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";"),money=n=>Math.round(n*100)/100+" ج.م";
+let products=load("mokhtar_products",null);if(!products)location.replace("index.html#init");products=products||[];
+let orders=load("mokhtar_orders",[]),lines=[],current=null;const STAT=["قيد التجهيز","قيد الشحن","مكتملة","ملغية"];
+document.querySelectorAll("[data-img]").forEach(d=>{const n=d.dataset.img,alt={"logo.png":"images/logo.svg","admin.jpg":"images/admin.svg","banner.jpg":"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=85"}[n];const i=new Image();i.onload=()=>{d.appendChild(i);d.style.border="0"};i.onerror=()=>{i.onerror=null;i.src=alt};i.src="images/"+n});
+const NAV={home:"لوحة التحكم",invoice:"الفواتير والطباعة",orders:"الطلبات والمبيعات",products:"إدارة المنتجات",customers:"إدارة العملاء"};
+function go(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===id));document.querySelectorAll("aside button").forEach(b=>b.classList.toggle("on",b.dataset.go===id))}
+for(const k in NAV)document.querySelector("aside").insertAdjacentHTML("beforeend",`<button data-go="${k}">${NAV[k]}</button>`);
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+const sub=()=>lines.reduce((a,l)=>a+l.qty*l.price,0),total=()=>Math.max(0,sub()-(+$("disc").value||0));
+function paper(){const o=current||{name:$("cName").value,phone:$("cPhone").value,lines,disc:+$("disc").value||0,paid:+$("paid").value||0,total:total(),date:new Date().toLocaleDateString("ar-EG")};
+$("paper").innerHTML=`<h2>أولاد الحج مختار للسيراميك والبورسلين</h2><p>${o.no?"فاتورة رقم "+o.no:"فاتورة (لسه ما اتحفظتش)"} | ${o.date}<br>العميل: ${esc(o.name)} ${esc(o.phone)}</p><table><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th class="no"></th></tr>${(o.lines||[]).map((l,i)=>`<tr><td>${esc(l.name)}</td><td>${l.qty}</td><td>${l.price}</td><td>${money(l.qty*l.price)}</td><td class="no">${current?"":`<button onclick="lines.splice(${i},1);paper()">حذف</button>`}</td></tr>`).join("")}</table><p>الخصم: ${money(o.disc||0)}</p><h2>الإجمالي: ${money(o.total)}</h2><p>المدفوع: ${money(o.paid||0)} | المتبقي: ${money(o.total-(o.paid||0))}</p>`}
+function fresh(){current=null;lines=[];["cName","cPhone","qty","disc","paid"].forEach(i=>$(i).value="");paper()}
+function view(no){current=orders.find(o=>o.no===no);go("invoice");paper()}
+function render(){
+[...orders].reverse().forEach(o=>o.no=o.no||Math.max(1000,...orders.map(x=>x.no||0))+1);keep('mokhtar_orders',orders);
+const q=$("q").value.trim(),live=orders.filter(o=>o.status!=="ملغية"),names=[...new Set(orders.map(o=>o.name))];
+$("stats").innerHTML=[["إجمالي المبيعات",money(live.reduce((a,o)=>a+o.total,0)),"#14603f"],["طلبات قيد التنفيذ",orders.filter(o=>STAT.indexOf(o.status)<2).length,"#1c4d6b"],["عدد العملاء",names.length,"#56307a"],["المنتجات",products.length,"#8a5b1c"]].map(s=>`<div class="stat" style="background:${s[2]}">${s[0]}<b>${s[1]}</b></div>`).join("");
+const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return{d,v:live.filter(o=>o.iso&&new Date(o.iso).toDateString()===d.toDateString()).reduce((a,o)=>a+o.total,0)}}),max=Math.max(1,...days.map(x=>x.v)),pt=days.map((x,i)=>[660-i*100,190-x.v/max*160]);
+$("chart").innerHTML=`<svg viewBox="0 0 720 230" width="100%"><polygon fill="#16a06a22" points="660,190 ${pt.join(" ")} 60,190"/><polyline fill="none" stroke="#16a06a" stroke-width="4" points="${pt.join(" ")}"/>${days.map((x,i)=>`<circle cx="${pt[i][0]}" cy="${pt[i][1]}" r="6" fill="#16a06a"><title>${money(x.v)}</title></circle><text x="${pt[i][0]}" y="215" text-anchor="middle" fill="currentColor" font-size="14">${x.d.toLocaleDateString("ar-EG",{weekday:"long"})}</text><text x="${pt[i][0]}" y="${pt[i][1]-12}" text-anchor="middle" fill="currentColor" font-size="13">${x.v||""}</text>`).join("")}</svg>`;
+const table=list=>`<tr><th>#</th><th>العميل</th><th>المبلغ</th><th>التاريخ</th><th>الحالة</th><th></th></tr>`+list.map(o=>`<tr><td>${o.no}</td><td>${esc(o.name)}</td><td>${money(o.total)}</td><td>${o.date}</td><td><select onchange="orders.find(x=>x.no===${o.no}).status=this.value;keep('mokhtar_orders',orders);render()">${STAT.map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select></td><td><button class="b" onclick="view(${o.no})">عرض</button></td></tr>`).join("");
+const found=orders.filter(o=>(o.name+o.no).includes(q));$("latest").innerHTML=table(found.slice(0,5));$("all").innerHTML=table(found);
+$("plist").innerHTML=products.map((p,i)=>`<tr><td>${esc(p.name)}</td><td><input type="number" min="0" value="${p.price}" onchange="products[${i}].price=+this.value;keep('mokhtar_products',products);pick()"></td></tr>`).join("");
+$("clist").innerHTML="<tr><th>العميل</th><th>عدد الفواتير</th><th>إجمالي مشترياته</th></tr>"+names.map(n=>`<tr><td>${esc(n)}</td><td>${orders.filter(o=>o.name===n).length}</td><td>${money(live.filter(o=>o.name===n).reduce((a,o)=>a+o.total,0))}</td></tr>`).join("")}
+function pick(){$("price").value=products[$("prod").value]?.price??""}
+$("prod").innerHTML=products.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join("");$("prod").onchange=pick;
+$("addLine").onclick=()=>{const p=products[$("prod").value],qty=+$("qty").value,price=+$("price").value;if(!p||qty<=0||price<=0)return alert("اكتب الكمية والسعر");if(current)fresh(),$("qty").value=qty;lines.push({name:p.name,qty,price});$("qty").value="";paper()};
+["cName","cPhone","disc","paid"].forEach(i=>$(i).oninput=()=>{if(!current)paper()});
+$("save").onclick=()=>{if(current)return alert("الفاتورة دي محفوظة بالفعل");const name=$("cName").value.trim();if(!name||!lines.length)return alert("اكتب اسم العميل وضيف صنف واحد على الأقل");current={no:Math.max(1000,...orders.map(o=>o.no||0))+1,name,phone:$("cPhone").value.trim(),lines,disc:+$("disc").value||0,paid:+$("paid").value||0,total:total(),status:STAT[0],iso:Date.now(),date:new Date().toLocaleDateString("ar-EG")};orders.unshift(current);keep("mokhtar_orders",orders);render();paper()};
+$("fresh").onclick=fresh;$("print").onclick=()=>print();
+$("wa").onclick=()=>{if(!current)return alert("احفظ الفاتورة الأول");const n=(current.phone||"").replace(/\D/g,"").replace(/^0/,"20");open(`https://wa.me/${n}?text=${encodeURIComponent(`أولاد الحج مختار - فاتورة ${current.no}\n${(current.lines||[]).map(l=>l.name+" × "+l.qty).join("\n")}\nالإجمالي: ${money(current.total)}`)}`)};
+$("demo").onclick=()=>{if(orders.some(o=>o.demo))return;["أحمد محمد","سارة علي","محمد عبد الله","نورهان السيد","عميل تجريبي","محمود حسن","منى عادل"].forEach((name,i)=>{const iso=Date.now()-i*864e5,t=[4800,2750,3200,1900,5400,2100,3900][i];orders.push({demo:1,name,total:t,status:STAT[i%3],iso,date:new Date(iso).toLocaleDateString("ar-EG"),lines:[{name:"صنف تجريبي",qty:1,price:t}]})});keep("mokhtar_orders",orders);render()};
+$("clear").onclick=()=>{orders=orders.filter(o=>!o.demo);keep("mokhtar_orders",orders);fresh();render()};
+$("q").oninput=render;$("full").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+$("mode").onclick=()=>keep("mokhtar_dark",document.documentElement.classList.toggle("dark"));
+if(load("mokhtar_dark",false))document.documentElement.classList.add("dark");
+go("home");render();paper();
+</script></body></html>
